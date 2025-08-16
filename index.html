@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vylix - Preserving Heritage, Empowering Craftsmen</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary-teal: #10a37f;
+            --secondary-red: #b0183d;
+            --red-gradient: linear-gradient(135deg, #b0183d, #e84990);
+            --voice-bg: #fcedd8;
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.25);
+            --text-dark: #000000;
+            --text-light: rgba(0, 0, 0, 0.7);
+            --chat-bg: #ffffff;
+            --sidebar-bg: #f7f7f8;
+            --message-user: #10a37f;
+            --message-ai: #f1f1f1;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            color: var(--text-dark);
+        }
+        
+        /* Background system */
+        .bg-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+        }
+        
+        .bg-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 2s ease-in-out, transform 2s ease;
+            transform: scale(1.1);
+        }
+        
+        .bg-image.active {
+            opacity: 0.3;
+        }
+        
+        .bg-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.7), 
+                rgba(16, 163, 127, 0.1), 
+                rgba(176, 24, 61, 0.05));
+            z-index: 1;
+        }
+        
+        .voice-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: var(--voice-bg);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: -1;
+        }
+        
+        .voice-bg.active {
+            opacity: 0.95;
+        }
+        
+        .pinterest-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: -1;
+        }
+        
+        .pinterest-bg.active {
+            opacity: 0.8;
+        }
+        
+        .pinterest-bg iframe {
+            width: 100%;
+            height: 100%;
+            transform: scale(2);
+            filter: blur(3px) opacity(0.6);
+        }
+        
+        /* Navigation Bar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .nav-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .nav-link {
+            color: var(--text-dark);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 2px;
+            background: var(--red-gradient);
+            border-radius: 1px;
+        }
+        
+        /* Main container */
+        .main-container {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            padding-top: 6rem;
+            z-index: 2;
+        }
+        
+        /* Hero section */
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInUp 1.5s ease;
+        }
+        
+        .logo {
+            font-family: 'Dancing Script', cursive;
+            font-size: 5rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary-teal), var(--secondary-red));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            animation: titleFloat 3s ease-in-out infinite;
+        }
+        
+        .logo::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 2px;
+            background: var(--red-gradient);
+            border-radius: 1px;
+            animation: underlineGlow 2s ease-in-out infinite alternate;
+        }
+        
+        .tagline {
+            font-size: 1.3rem;
+            font-weight: 400;
+            color: var(--text-light);
+            letter-spacing: 0.5px;
+            animation: fadeInUp 2s ease 0.5s both;
+        }
+        
+        /* Selection cards */
+        .selection-cards {
+            display: flex;
+            gap: 3rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: fadeInUp 2.5s ease 1s both;
+        }
+        
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(8px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            padding: 2.5rem;
+            width: 320px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.2), 
+                transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .glass-card:hover::before {
+            left: 100%;
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        
+        .card-title {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+        }
+        
+        .card-description {
+            font-size: 1rem;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+        
+        /* Dashboard sections */
+        .dashboard {
+            display: none;
+            width: 100%;
+            max-width: 1400px;
+            animation: fadeInUp 0.5s ease;
+        }
+        
+        .dashboard.active {
+            display: block;
+        }
+        
+        /* Initial choice buttons */
+        .choice-buttons {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+        
+        .choice-btn {
+            padding: 1.5rem 3rem;
+            border: none;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 200px;
+        }
+        
+        .choice-btn.text-mode {
+            background: linear-gradient(135deg, var(--primary-teal), #0d8a6b);
+            color: white;
+        }
+        
+        .choice-btn.voice-mode {
+            background: var(--red-gradient);
+            color: white;
+        }
+        
+        .choice-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+        
+        /* ChatGPT-like interface */
+        .chat-interface {
+            display: none;
+            width: 100%;
+            height: 80vh;
+            background: var(--chat-bg);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .chat-interface.active {
+            display: flex;
+        }
+        
+        .chat-sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid #e5e5e5;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+        }
+        
+        .new-chat-btn {
+            background: var(--primary-teal);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .new-chat-btn:hover {
+            background: #0d8a6b;
+        }
+        
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        .chat-history-item {
+            padding: 0.8rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        .chat-history-item:hover {
+            background: rgba(16, 163, 127, 0.1);
+        }
+        
+        .chat-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid #e5e5e5;
+            background: white;
+        }
+        
+        .chat-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+            background: white;
+        }
+        
+        .message {
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .message.user {
+            justify-content: flex-end;
+        }
+        
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .message.user .message-avatar {
+            background: var(--primary-teal);
+            color: white;
+            order: 2;
+        }
+        
+        .message.ai .message-avatar {
+            background: var(--message-ai);
+            color: var(--text-dark);
+        }
+        
+        .message-content {
+            max-width: 70%;
+            padding: 1rem 1.5rem;
+            border-radius: 20px;
+            line-height: 1.5;
+        }
+        
+        .message.user .message-content {
+            background: var(--primary-teal);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .message.ai .message-content {
+            background: var(--message-ai);
+            color: var(--text-dark);
+            border-bottom-left-radius: 5px;
+        }
+        
+        .chat-input-area {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid #e5e5e5;
+            background: white;
+        }
+        
+        .input-container {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            background: #f7f7f8;
+            border-radius: 25px;
+            padding: 0.8rem 1.5rem;
+        }
+        
+        .chat-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 1rem;
+            color: var(--text-dark);
+        }
+        
+        .input-actions {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            padding: 0.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .action-btn:hover {
+            background: rgba(16, 163, 127, 0.1);
+        }
+        
+        .send-btn {
+            background: var(--primary-teal);
+            color: white;
+            width: 40px;
+            height: 40px;
+        }
+        
+        .send-btn:hover {
+            background: #0d8a6b;
+        }
+        
+        /* Voice interface */
+        .voice-interface {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 70vh;
+            text-align: center;
+        }
+        
+        .voice-interface.active {
+            display: flex;
+        }
+        
+        .fluid-voice-ball {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffffff, var(--secondary-red));
+            margin: 2rem auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: fluidPulse 2s infinite ease-in-out;
+            box-shadow: 0 20px 60px rgba(176, 24, 61, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .fluid-voice-ball::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.3), 
+                transparent);
+            animation: fluidWave 3s linear infinite;
+        }
+        
+        .fluid-voice-ball.active {
+            animation: activeFluidMotion 1.5s infinite ease-in-out;
+            background: linear-gradient(135deg, #ffffff, var(--secondary-red), #ffffff);
+            background-size: 200% 200%;
+        }
+        
+        .mic-icon {
+            width: 60px;
+            height: 60px;
+            fill: white;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+            z-index: 2;
+            position: relative;
+        }
+        
+        .voice-controls {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .voice-btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .voice-btn.redo {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        .voice-btn.next {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            color: white;
+        }
+        
+        .voice-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        /* Product selection for influencers */
+        .product-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .product-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(8px);
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.25);
+        }
+        
+        .product-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, 
+                rgba(16, 163, 127, 0.1), 
+                rgba(176, 24, 61, 0.1));
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+        
+        .product-info h4 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+        
+        .product-info p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        /* Back button */
+        .back-btn {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            padding: 0.8rem 1.5rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            z-index: 100;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes titleFloat {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        @keyframes underlineGlow {
+            0% {
+                box-shadow: 0 0 5px rgba(176, 24, 61, 0.5);
+            }
+            100% {
+                box-shadow: 0 0 20px rgba(176, 24, 61, 0.8);
+            }
+        }
+        
+        @keyframes fluidPulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        
+        @keyframes fluidWave {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+        
+        @keyframes activeFluidMotion {
+            0% {
+                transform: scale(1) rotate(0deg);
+                background-position: 0% 50%;
+            }
+            33% {
+                transform: scale(1.1) rotate(120deg);
+                background-position: 50% 0%;
+            }
+            66% {
+                transform: scale(0.95) rotate(240deg);
+                background-position: 100% 50%;
+            }
+            100% {
+                transform: scale(1) rotate(360deg);
+                background-position: 0% 50%;
+            }
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 3.5rem;
+            }
+            
+            .selection-cards {
+                flex-direction: column;
+                align-items: center;
+                gap: 2rem;
+            }
+            
+            .glass-card {
+                width: 100%;
+                max-width: 350px;
+            }
+            
+            .choice-buttons {
+                flex-direction: column;
+                align-items: center;
+                gap: 1rem;
+            }
+            
+            .chat-interface {
+                height: 90vh;
+            }
+            
+            .chat-sidebar {
+                width: 220px;
+            }
+            
+            .message-content {
+                max-width: 85%;
+            }
+            
+            .voice-controls {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: center;
+            }
+            
+            .product-selection {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-content">
+            <a href="#" class="nav-link active" onclick="showMainMenu()">Home</a>
+            <a href="#" class="nav-link" onclick="showCraftsmenDashboard()">Craftsmen Dashboard</a>
+            <a href="#" class="nav-link" onclick="showInfluencerPlatform()">Influencer Platform</a>
+            <a href="#" class="nav-link">About Vylix</a>
+            <a href="#" class="nav-link">Contact</a>
+        </div>
+    </nav>
+
+    <!-- Background container -->
+    <div class="bg-container">
+        <img class="bg-image active" src="https://images.pexels.com/photos/8886950/pexels-photo-8886950.jpeg" alt="Crafts close-up">
+        <img class="bg-image" src="https://images.pexels.com/photos/318238/pexels-photo-318238.jpeg" alt="Workshop environment">
+        <img class="bg-image" src="https://images.pexels.com/photos/7575039/pexels-photo-7575039.jpeg" alt="Textile details">
+        <img class="bg-image" src="https://images.pexels.com/photos/31102565/pexels-photo-31102565.jpeg" alt="Artisan hands">
+        <div class="bg-overlay"></div>
+    </div>
+    
+    <!-- Voice interface background -->
+    <div class="voice-bg"></div>
+    
+    <!-- Pinterest-style background -->
+    <div class="pinterest-bg">
+        <iframe src="https://assets.pinterest.com/ext/embed.html?id=816136763766442185" height="438" width="600" frameborder="0" scrolling="no"></iframe>
+    </div>
+    
+    <!-- Main container -->
+    <div class="main-container">
+        <!-- Hero Section -->
+        <div class="hero" id="heroSection">
+            <h1 class="logo">Vylix</h1>
+            <p class="tagline">Preserving Heritage, Empowering Craftsmen</p>
+        </div>
+        
+        <!-- Selection Cards -->
+        <div class="selection-cards" id="selectionCards">
+            <div class="glass-card" onclick="showCraftsmenDashboard()">
+                <span class="card-icon">🏺</span>
+                <h3 class="card-title">Craftsmen Dashboard</h3>
+                <p class="card-description">AI-powered tools to enhance your craft photography, generate compelling descriptions, and reach wider audiences</p>
+            </div>
+            <div class="glass-card" onclick="showInfluencerPlatform()">
+                <span class="card-icon">📱</span>
+                <h3 class="card-title">Influencer Platform</h3>
+                <p class="card-description">Collaborate with authentic craftsmen, access heritage templates, and showcase traditional Indian artistry</p>
+            </div>
+        </div>
+        
+        <!-- Craftsmen Dashboard -->
+        <div class="dashboard" id="craftsmenDashboard">
+            <button class="back-btn" onclick="showMainMenu()" aria-label="Back to main menu">← Back to Main</button>
+            
+            <!-- Initial Choice -->
+            <div id="craftsmenChoice">
+                <h2 style="text-align: center; margin-bottom: 2rem; font-size: 2rem; color: var(--text-dark);">Choose Your Interaction Method</h2>
+                <div class="choice-buttons">
+                    <button class="choice-btn text-mode" onclick="showTextInterface()">📝 Use Text</button>
+                    <button class="choice-btn voice-mode" onclick="showVoiceInterface()">🎙️ Use Voice</button>
+                </div>
+            </div>
+            
+            <!-- Text Interface (ChatGPT-like) -->
+            <div class="chat-interface" id="textInterface">
+                <div class="chat-sidebar">
+                    <button class="new-chat-btn">+ New Chat</button>
+                    <div class="chat-history">
+                        <div class="chat-history-item">Handwoven Silk Saree Description</div>
+                        <div class="chat-history-item">Traditional Pottery Photography</div>
+                        <div class="chat-history-item">Silver Jewelry Marketing</div>
+                        <div class="chat-history-item">Wooden Sculpture Content</div>
+                    </div>
+                    <div style="margin-top: auto; padding-top: 1rem; border-top: 1px solid #e5e5e5;">
+                        <div style="font-size: 0.8rem; color: var(--text-light); padding: 0.5rem;">Settings</div>
+                        <div style="font-size: 0.8rem; color: var(--text-light); padding: 0.5rem;">Profile</div>
+                    </div>
+                </div>
+                
+                <div class="chat-panel">
+                    <div class="chat-header">
+                        <div class="chat-title">Craft Description Assistant</div>
+                    </div>
+                    
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message ai">
+                            <div class="message-avatar">AI</div>
+                            <div class="message-content">
+                                Hello! I'm your AI assistant for crafts marketing. I can help you with product descriptions, photography tips, and social media content. What would you like to work on today?
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-input-area">
+                        <div class="input-container">
+                            <input type="text" class="chat-input" placeholder="Describe your craft or ask for help..." id="chatInput">
+                            <div class="input-actions">
+                                <button class="action-btn" onclick="takePhoto()" title="Take Picture">📷</button>
+                                <button class="action-btn" onclick="showDescribeOptions()" title="Describe It">📝</button>
+                                <button class="action-btn" onclick="generateVideo()" title="Generate Video">🎥</button>
+                                <button class="action-btn" onclick="postToInstagram()" title="Post to Instagram">📱</button>
+                                <button class="send-btn action-btn" onclick="sendMessage()" title="Send Message">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Voice Interface -->
+            <div class="voice-interface" id="voiceInterface">
+                <h2 style="margin-bottom: 1rem; font-size: 2rem; color: var(--text-dark);">Voice Assistant</h2>
+                <p style="margin-bottom: 2rem; color: var(--text-light); font-size: 1.1rem;">Tap the microphone to start describing your craft</p>
+                
+                <div class="fluid-voice-ball" id="voiceBall" onclick="toggleVoiceRecording()">
+                    <svg class="mic-icon" viewBox="0 0 24 24" role="img" aria-label="Microphone">
+                        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                        <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                    </svg>
+                </div>
+                
+                <div class="voice-controls">
+                    <button class="voice-btn redo" onclick="redoVoice()">🔄 Redo</button>
+                    <button class="voice-btn next" onclick="nextStep()">✅ Next Step</button>
+                </div>
+                
+                <div style="margin-top: 2rem; max-width: 600px;">
+                    <div style="background: rgba(255,255,255,0.2); padding: 1.5rem; border-radius: 15px; margin-bottom: 1rem;">
+                        <h4 style="color: var(--primary-teal); margin-bottom: 0.5rem;">Speech Recognition:</h4>
+                        <p id="voiceText" style="color: var(--text-dark);">Tap the microphone and start speaking...</p>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.2); padding: 1.5rem; border-radius: 15px;">
+                        <h4 style="color: var(--secondary-red); margin-bottom: 0.5rem;">AI Generated Description:</h4>
+                        <p id="aiVoiceDescription" style="color: var(--text-dark);">AI-generated product descriptions will appear here...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Influencer Platform -->
+        <div class="dashboard" id="influencerPlatform">
+            <button class="back-btn" onclick="showMainMenu()" aria-label="Back to main menu">← Back to Main</button>
+            
+            <div style="text-align: center; margin-bottom: 3rem;">
+                <h2 style="font-size: 2.5rem; color: var(--text-dark); margin-bottom: 1rem;">Influencer Collaboration Hub</h2>
+                <p style="font-size: 1.1rem; color: var(--text-light); max-width: 600px; margin: 0 auto;">Connect with authentic craftsmen and create compelling content that celebrates Indian heritage</p>
+            </div>
+            
+            <!-- Product Selection -->
+            <div style="margin-bottom: 2rem;">
+                <h3 style="color: var(--text-dark); margin-bottom: 1rem; font-size: 1.5rem;">Select Products to Feature</h3>
+                <div class="product-selection">
+                    <div class="product-card" onclick="selectProduct('textiles')">
+                        <div class="product-image">🧵</div>
+                        <div class="product-info">
+                            <h4>Handwoven Textiles</h4>
+                            <p>Traditional sarees, scarves, and fabrics with intricate patterns and heritage techniques</p>
+                        </div>
+                    </div>
+                    
+                    <div class="product-card" onclick="selectProduct('pottery')">
+                        <div class="product-image">🏺</div>
+                        <div class="product-info">
+                            <h4>Ceramic & Pottery</h4>
+                            <p>Handcrafted pottery, decorative items, and functional ceramics using ancient methods</p>
+                        </div>
+                    </div>
+                    
+                    <div class="product-card" onclick="selectProduct('jewelry')">
+                        <div class="product-image">💍</div>
+                        <div class="product-info">
+                            <h4>Traditional Jewelry</h4>
+                            <p>Silver, gold, and beaded jewelry featuring traditional motifs and craftsmanship</p>
+                        </div>
+                    </div>
+                    
+                    <div class="product-card" onclick="selectProduct('woodwork')">
+                        <div class="product-image">🪵</div>
+                        <div class="product-info">
+                            <h4>Wood Crafts</h4>
+                            <p>Carved sculptures, furniture, and decorative wooden items from skilled artisans</p>
+                        </div>
+                    </div>
+                    
+                    <div class="product-card" onclick="selectProduct('metalwork')">
+                        <div class="product-image">⚒️</div>
+                        <div class="product-info">
+                            <h4>Metal Crafts</h4>
+                            <p>Brass, copper, and iron craftwork including utensils, decorative items, and tools</p>
+                        </div>
+                    </div>
+                    
+                    <div class="product-card" onclick="selectProduct('paintings')">
+                        <div class="product-image">🎨</div>
+                        <div class="product-info">
+                            <h4>Traditional Art</h4>
+                            <p>Miniature paintings, folk art, and traditional canvas works from various regions</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Influencer Tools -->
+            <div style="background: var(--glass-bg); backdrop-filter: blur(8px); border-radius: 20px; border: 1px solid var(--glass-border); padding: 2rem; margin-bottom: 2rem;">
+                <h3 style="color: var(--text-dark); margin-bottom: 1.5rem; font-size: 1.5rem;">Content Creation Tools</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                    <button class="camera-btn" onclick="openCollaborationHub()" style="padding: 1.5rem;">
+                        🤝 Collaboration Hub<br>
+                        <small style="font-weight: 400; opacity: 0.8;">Connect with craftsmen</small>
+                    </button>
+                    <button class="camera-btn" onclick="openTemplates()" style="padding: 1.5rem;">
+                        🎨 Heritage Templates<br>
+                        <small style="font-weight: 400; opacity: 0.8;">Ready-made content layouts</small>
+                    </button>
+                    <button class="camera-btn" onclick="openAnalytics()" style="padding: 1.5rem;">
+                        📊 Performance Analytics<br>
+                        <small style="font-weight: 400; opacity: 0.8;">Track engagement & reach</small>
+                    </button>
+                    <button class="camera-btn" onclick="openCampaignManager()" style="padding: 1.5rem;">
+                        📅 Campaign Manager<br>
+                        <small style="font-weight: 400; opacity: 0.8;">Schedule & manage posts</small>
+                    </button>
+                    <button class="camera-btn" onclick="openStoryMaker()" style="padding: 1.5rem;">
+                        📱 Story Maker<br>
+                        <small style="font-weight: 400; opacity: 0.8;">Create heritage stories</small>
+                    </button>
+                    <button class="camera-btn" onclick="openReelEditor()" style="padding: 1.5rem;">
+                        🎥 Reel Editor<br>
+                        <small style="font-weight: 400; opacity: 0.8;">Edit craft videos</small>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Trending Crafts -->
+            <div style="background: var(--glass-bg); backdrop-filter: blur(8px); border-radius: 20px; border: 1px solid var(--glass-border); padding: 2rem;">
+                <h3 style="color: var(--text-dark); margin-bottom: 1.5rem; font-size: 1.5rem;">Trending Crafts This Week</h3>
+                <div style="display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 1rem;">
+                    <div style="min-width: 200px; background: rgba(255,255,255,0.1); border-radius: 12px; padding: 1rem; text-align: center;">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;">🧵</div>
+                        <div style="font-weight: 600; color: var(--text-dark);">Kantha Embroidery</div>
+                        <div style="font-size: 0.8rem; color: var(--text-light);">+23% engagement</div>
+                    </div>
+                    <div style="min-width: 200px; background: rgba(255,255,255,0.1); border-radius: 12px; padding: 1rem; text-align: center;">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;">🏺</div>
+                        <div style="font-weight: 600; color: var(--text-dark);">Blue Pottery</div>
+                        <div style="font-size: 0.8rem; color: var(--text-light);">+18% engagement</div>
+                    </div>
+                    <div style="min-width: 200px; background: rgba(255,255,255,0.1); border-radius: 12px; padding: 1rem; text-align: center;">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;">💍</div>
+                        <div style="font-weight: 600; color: var(--text-dark);">Temple Jewelry</div>
+                        <div style="font-size: 0.8rem; color: var(--text-light);">+15% engagement</div>
+                    </div>
+                    <div style="min-width: 200px; background: rgba(255,255,255,0.1); border-radius: 12px; padding: 1rem; text-align: center;">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;">🎨</div>
+                        <div style="font-weight: 600; color: var(--text-dark);">Madhubani Art</div>
+                        <div style="font-size: 0.8rem; color: var(--text-light);">+12% engagement</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Global state
+        let currentBgIndex = 0;
+        let isVoiceActive = false;
+        let speechTimeout;
+        let chatMessages = [];
+        
+        // Background rotation
+        const bgImages = document.querySelectorAll('.bg-image');
+        const totalImages = bgImages.length;
+        
+        function rotateBackground() {
+            bgImages[currentBgIndex].classList.remove('active');
+            currentBgIndex = (currentBgIndex + 1) % totalImages;
+            bgImages[currentBgIndex].classList.add('active');
+        }
+        
+        setInterval(rotateBackground, 4000);
+        
+        // Navigation functions
+        function showMainMenu() {
+            document.getElementById('heroSection').style.display = 'block';
+            document.getElementById('selectionCards').style.display = 'flex';
+            document.getElementById('craftsmenDashboard').classList.remove('active');
+            document.getElementById('influencerPlatform').classList.remove('active');
+            
+            // Reset all interfaces
+            resetInterfaces();
+        }
+        
+        function showCraftsmenDashboard() {
+            document.getElementById('heroSection').style.display = 'none';
+            document.getElementById('selectionCards').style.display = 'none';
+            document.getElementById('craftsmenDashboard').classList.add('active');
+            document.getElementById('influencerPlatform').classList.remove('active');
+            
+            // Show initial choice
+            document.getElementById('craftsmenChoice').style.display = 'block';
+            document.getElementById('textInterface').classList.remove('active');
+            document.getElementById('voiceInterface').classList.remove('active');
+        }
+        
+        function showInfluencerPlatform() {
+            document.getElementById('heroSection').style.display = 'none';
+            document.getElementById('selectionCards').style.display = 'none';
+            document.getElementById('influencerPlatform').classList.add('active');
+            document.getElementById('craftsmenDashboard').classList.remove('active');
+        }
+        
+        function showTextInterface() {
+            document.getElementById('craftsmenChoice').style.display = 'none';
+            document.getElementById('textInterface').classList.add('active');
+            document.getElementById('voiceInterface').classList.remove('active');
+            
+            // Activate Pinterest background
+            document.querySelector('.pinterest-bg').classList.add('active');
+            document.querySelector('.voice-bg').classList.remove('active');
+        }
+        
+        function showVoiceInterface() {
+            document.getElementById('craftsmenChoice').style.display = 'none';
+            document.getElementById('voiceInterface').classList.add('active');
+            document.getElementById('textInterface').classList.remove('active');
+            
+            // Activate voice background
+            document.querySelector('.voice-bg').classList.add('active');
+            document.querySelector('.pinterest-bg').classList.remove('active');
+        }
+        
+        function resetInterfaces() {
+            document.querySelector('.voice-bg').classList.remove('active');
+            document.querySelector('.pinterest-bg').classList.remove('active');
+            
+            if (isVoiceActive) {
+                toggleVoiceRecording();
+            }
+        }
+        
+        // Chat interface functions
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                addMessage('user', message);
+                input.value = '';
+                
+                // Simulate AI response
+                setTimeout(() => {
+                    generateAIResponse(message);
+                }, 1000);
+            }
+        }
+        
+        function addMessage(sender, content) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${sender === 'user' ? 'You' : 'AI'}</div>
+                <div class="message-content">${content}</div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        function generateAIResponse(userMessage) {
+            const responses = {
+                'pottery': 'This beautiful handcrafted pottery showcases traditional Indian ceramic artistry. Each piece is uniquely shaped and fired using ancient techniques passed down through generations. Perfect for both decorative and functional use, highlighting the rich cultural heritage of Indian craftsmanship.',
+                'jewelry': 'Exquisite traditional jewelry featuring intricate metalwork and authentic design patterns. These pieces represent centuries of skilled craftsmanship, combining precious metals with traditional motifs that tell stories of Indian cultural heritage.',
+                'textile': 'Magnificent handwoven textile displaying masterful weaving techniques and traditional patterns. Each thread tells a story of heritage, creating a fabric that embodies the rich cultural traditions of Indian artistry.',
+                'default': 'I can help you create compelling descriptions for your craft! Please tell me more about your product - what materials are used, the techniques involved, and any cultural significance it holds. This will help me generate the perfect marketing description.'
+            };
+            
+            let response = responses.default;
+            const message = userMessage.toLowerCase();
+            
+            if (message.includes('pottery') || message.includes('ceramic')) response = responses.pottery;
+            else if (message.includes('jewelry') || message.includes('jewellery')) response = responses.jewelry;
+            else if (message.includes('textile') || message.includes('fabric') || message.includes('saree')) response = responses.textile;
+            
+            addMessage('ai', response);
+        }
+        
+        // Voice interface functions
+        function toggleVoiceRecording() {
+            const voiceBall = document.getElementById('voiceBall');
+            const voiceText = document.getElementById('voiceText');
+            
+            isVoiceActive = !isVoiceActive;
+            
+            if (isVoiceActive) {
+                voiceBall.classList.add('active');
+                voiceText.textContent = 'Listening... Speak now about your craft!';
+                simulateVoiceRecognition();
+            } else {
+                voiceBall.classList.remove('active');
+                voiceText.textContent = 'Tap the microphone and start speaking...';
+                if (speechTimeout) clearTimeout(speechTimeout);
+            }
+        }
+        
+        function simulateVoiceRecognition() {
+            const sampleTexts = [
+                "I have a beautiful handwoven silk saree with traditional gold thread work and intricate patterns...",
+                "This pottery piece is made using ancient wheel throwing techniques with natural clay from our region...",
+                "My jewelry collection features traditional temple designs crafted in pure silver with detailed engravings...",
+                "These wooden sculptures are carved from teak wood using tools passed down through generations..."
+            ];
+            
+            const aiResponses = [
+                "Exquisite handwoven silk saree featuring traditional gold threadwork and intricate patterns. This masterpiece showcases centuries-old weaving techniques, making it perfect for special occasions and cultural celebrations. Each thread tells a story of Indian heritage and skilled craftsmanship.",
+                "Authentic pottery crafted using ancient wheel throwing techniques with natural regional clay. This piece represents traditional ceramic artistry, combining functionality with aesthetic beauty. Perfect for modern homes seeking to embrace cultural heritage.",
+                "Stunning traditional temple jewelry collection in pure silver with detailed engravings. Each piece reflects sacred geometry and spiritual motifs, representing the rich tradition of Indian temple architecture in wearable art form.",
+                "Masterfully carved wooden sculptures from premium teak wood, crafted using ancestral tools and techniques. These pieces embody the soul of traditional woodworking, perfect for collectors appreciating authentic Indian artistry."
+            ];
+            
+            speechTimeout = setTimeout(() => {
+                if (isVoiceActive) {
+                    const randomIndex = Math.floor(Math.random() * sampleTexts.length);
+                    document.getElementById('voiceText').textContent = sampleTexts[randomIndex];
+                    document.getElementById('aiVoiceDescription').textContent = aiResponses[randomIndex];
+                }
+            }, 3000);
+        }
+        
+        function redoVoice() {
+            if (isVoiceActive) {
+                document.getElementById('voiceText').textContent = 'Listening... Speak now about your craft!';
+                document.getElementById('aiVoiceDescription').textContent = 'AI-generated product descriptions will appear here...';
+                simulateVoiceRecognition();
+            }
+        }
+        
+        function nextStep() {
+            alert('Proceeding to next step - Visual Enhancement Suite!');
+        }
+        
+        // Action functions
+        function takePhoto() {
+            alert('📷 Camera interface opened! Capture your craft with AI-assisted framing.');
+        }
+        
+        function showDescribeOptions() {
+            alert('📝 Choose: Voice Description or Manual Text Entry');
+        }
+        
+        function generateVideo() {
+            alert('🎥 Video description generator activated!');
+        }
+        
+        function postToInstagram() {
+            alert('📱 Instagram posting interface opened!');
+        }
+        
+        // Influencer platform functions
+        function selectProduct(productType) {
+            alert(`Selected ${productType} for your next campaign! Opening collaboration tools...`);
+        }
+        
+        function openCollaborationHub() {
+            alert('🤝 Opening collaboration hub - connect with verified craftsmen!');
+        }
+        
+        function openTemplates() {
+            alert('🎨 Heritage templates loaded - choose from traditional layouts!');
+        }
+        
+        function openAnalytics() {
+            alert('📊 Analytics dashboard - track your craft content performance!');
+        }
+        
+        function openCampaignManager() {
+            alert('📅 Campaign manager - schedule and organize your heritage content!');
+        }
+        
+        function openStoryMaker() {
+            alert('📱 Story maker - create engaging heritage stories!');
+        }
+        
+        function openReelEditor() {
+            alert('🎥 Reel editor - edit and enhance your craft videos!');
+        }
+        
+        // Enter key support for chat
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatInput = document.getElementById('chatInput');
+            if (chatInput) {
+                chatInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        sendMessage();
+                    }
+                });
+            }
+            
+            // Preload images
+            const imageUrls = [
+                'https://images.pexels.com/photos/8886950/pexels-photo-8886950.jpeg',
+                'https://images.pexels.com/photos/318238/pexels-photo-318238.jpeg',
+                'https://images.pexels.com/photos/7575039/pexels-photo-7575039.jpeg',
+                'https://images.pexels.com/photos/31102565/pexels-photo-31102565.jpeg'
+            ];
+            
+            imageUrls.forEach(url => {
+                const img = new Image();
+                img.src = url;
+            });
+        });
+        
+        // Parallax effect
+        document.addEventListener('mousemove', function(e) {
+            const mouseX = e.clientX / window.innerWidth;
+            const mouseY = e.clientY / window.innerHeight;
+            
+            bgImages.forEach(img => {
+                const translateX = (mouseX - 0.5) * 20;
+                const translateY = (mouseY - 0.5) * 20;
+                img.style.transform = `translate(${translateX}px, ${translateY}px) scale(1.1)`;
+            });
+        });
+    </script>
+</body>
+</html>
